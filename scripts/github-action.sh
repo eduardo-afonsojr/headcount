@@ -18,6 +18,8 @@ if [ -z "$python_bin" ]; then
 fi
 
 export PYTHONPATH="${GITHUB_ACTION_PATH}/src${PYTHONPATH:+${path_separator}${PYTHONPATH}}"
+# Print test ids as UTF-8 on every runner; on Windows, Python would otherwise use the ANSI code page.
+export PYTHONUTF8=1
 
 if [ -z "${HEADCOUNT_REPORTS:-}" ]; then
   echo "::error title=headcount::The reports input is empty. Point it at your JUnit XML reports."

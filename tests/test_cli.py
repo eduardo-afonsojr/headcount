@@ -49,7 +49,7 @@ def test_snapshot_prints_the_inventory(capsys):
 def test_snapshot_writes_a_file(tmp_path):
     target = tmp_path / "nested" / "inv.txt"
     assert main(["snapshot", str(SUREFIRE), "-o", str(target)]) == 0
-    assert "sample.CalculatorTest#adds\tpass 1" in target.read_text()
+    assert "sample.CalculatorTest#adds\tpass 1" in target.read_text(encoding="utf-8")
 
 
 def test_check_passes_on_the_same_run(inventory, capsys):
@@ -78,18 +78,18 @@ def test_check_fails_when_tests_stop_running(inventory, tmp_path, capsys):
     assert "sample.CalculatorTest#addCases(int, int, int)  ran 2 times, recorded 3 times" in out
     assert "::error title=headcount::Did not run: sample.CalculatorTest#adds" in out
 
-    markdown = summary.read_text()
+    markdown = summary.read_text(encoding="utf-8")
     assert markdown.startswith("### headcount: 3 tests stopped running as recorded")
     assert "| Did not run | `sample.CalculatorTest#adds` | pass ×1 | — |" in markdown
     assert "| Ran fewer times than recorded | `sample.CalculatorTest#addCases(int, int, int)` | pass ×3 | pass ×2 |" in markdown
-    assert outputs.read_text() == "losses=3\nnew-tests=0\nstale=true\n"
+    assert outputs.read_text(encoding="utf-8") == "losses=3\nnew-tests=0\nstale=true\n"
 
 
 def test_check_appends_to_an_existing_summary(inventory, tmp_path):
     summary = tmp_path / "summary.md"
-    summary.write_text("earlier step\n")
+    summary.write_text("earlier step\n", encoding="utf-8")
     assert main(["check", str(SUREFIRE), "-i", str(inventory), "--summary", str(summary)]) == 0
-    text = summary.read_text()
+    text = summary.read_text(encoding="utf-8")
     assert text.startswith("earlier step\n### headcount: all 12 recorded tests ran")
 
 
@@ -107,7 +107,7 @@ def test_new_tests_and_extra_runs_pass(tmp_path, capsys):
 def test_allowlist_is_applied(inventory, tmp_path, capsys):
     report = regress(SUREFIRE, tmp_path / "r.xml", drop={"addCases(int, int, int)[3]"})
     allowlist = tmp_path / "allow.txt"
-    allowlist.write_text("# Data-driven.\nsample.CalculatorTest#addCases*\noptional: gone.Test#*\n")
+    allowlist.write_text("# Data-driven.\nsample.CalculatorTest#addCases*\noptional: gone.Test#*\n", encoding="utf-8")
     assert main(["check", str(report), "-i", str(inventory), "-a", str(allowlist)]) == 0
     out = capsys.readouterr().out
     assert "Allowed by the allowlist (1):" in out
@@ -123,7 +123,7 @@ def test_update_lists_what_changed(inventory, tmp_path, capsys):
     assert "headcount: wrote" in out and "(11 tests)" in out
     assert "Removed (1):\n  sample.CalculatorTest#adds" in out
     assert "Now skipped on every run (1):\n  sample.CalculatorTest#subtracts  pass x1 -> skip x1" in out
-    assert "sample.CalculatorTest#adds" not in inventory.read_text()
+    assert "sample.CalculatorTest#adds" not in inventory.read_text(encoding="utf-8")
     assert main(["check", str(report), "-i", str(inventory)]) == 0
 
 
@@ -131,11 +131,11 @@ def test_update_creates_the_inventory(tmp_path, capsys):
     path = tmp_path / "inv.txt"
     assert main(["update", str(PYTEST), "-i", str(path)]) == 0
     assert "(12 tests)" in capsys.readouterr().out
-    assert path.read_text().count("\n") == 12 + 2
+    assert path.read_text(encoding="utf-8").count("\n") == 12 + 2
 
 
 def test_update_rebuilds_a_damaged_inventory(inventory, capsys):
-    inventory.write_text(inventory.read_text().replace("\tpass 1", " pass 1", 1))
+    inventory.write_text(inventory.read_text(encoding="utf-8").replace("\tpass 1", " pass 1", 1), encoding="utf-8")
     assert main(["check", str(SUREFIRE), "-i", str(inventory)]) == 2
     assert "malformed line" in capsys.readouterr().err
     assert main(["update", str(SUREFIRE), "-i", str(inventory)]) == 0
@@ -150,13 +150,13 @@ def test_fold_forks_is_kept_in_the_inventory(tmp_path, capsys):
         shutil.copy(SUREFIRE, target)
     inventory = tmp_path / "inv.txt"
     assert main(["update", str(reports), "-i", str(inventory), "--fold-forks"]) == 0
-    text = inventory.read_text()
+    text = inventory.read_text(encoding="utf-8")
     assert "# options: fold-forks" in text
     assert "sample.CalculatorTest#addCases(int, int, int)\tpass 3" in text
     # One fork's reports alone hold the same counts, and update keeps the option.
     assert main(["check", str(reports / "1"), "-i", str(inventory)]) == 0
     assert main(["update", str(reports), "-i", str(inventory)]) == 0
-    assert "# options: fold-forks" in inventory.read_text()
+    assert "# options: fold-forks" in inventory.read_text(encoding="utf-8")
 
 
 def test_missing_inventory_explains_how_to_create_it(tmp_path, capsys):
@@ -167,7 +167,7 @@ def test_missing_inventory_explains_how_to_create_it(tmp_path, capsys):
 
 def test_no_test_cases_is_an_error(tmp_path, capsys):
     empty = tmp_path / "empty.xml"
-    empty.write_text("<testsuites/>")
+    empty.write_text("<testsuites/>", encoding="utf-8")
     assert main(["snapshot", str(empty)]) == 2
     assert "No test cases" in capsys.readouterr().err
 

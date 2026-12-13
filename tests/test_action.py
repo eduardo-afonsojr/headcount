@@ -32,7 +32,7 @@ def run_action(tmp_path: Path, **inputs: str) -> subprocess.CompletedProcess:
         "RUNNER_OS": "Linux",
     }
     env.update({f"HEADCOUNT_{key.upper()}": value for key, value in inputs.items()})
-    return subprocess.run(["bash", str(SCRIPT)], cwd=tmp_path, env=env, capture_output=True, text=True)
+    return subprocess.run(["bash", str(SCRIPT)], cwd=tmp_path, env=env, capture_output=True, encoding="utf-8")
 
 
 def test_update_then_check(tmp_path):
@@ -41,16 +41,16 @@ def test_update_then_check(tmp_path):
     assert made.returncode == 0, made.stderr
     checked = run_action(tmp_path, reports=f"{SUREFIRE}\n", inventory=inventory)
     assert checked.returncode == 0, checked.stderr
-    assert (tmp_path / "summary.md").read_text().startswith("### headcount: all 12 recorded tests ran")
-    assert (tmp_path / "outputs.txt").read_text() == "losses=0\nnew-tests=0\nstale=false\n"
+    assert (tmp_path / "summary.md").read_text(encoding="utf-8").startswith("### headcount: all 12 recorded tests ran")
+    assert (tmp_path / "outputs.txt").read_text(encoding="utf-8") == "losses=0\nnew-tests=0\nstale=false\n"
 
 
 def test_a_loss_fails_the_step_and_annotates(tmp_path):
     inventory = tmp_path / "test-inventory.txt"
     assert run_action(tmp_path, reports=str(SUREFIRE), inventory=str(inventory), command="update").returncode == 0
-    inventory.write_text(inventory.read_text() + "gone.Test#vanished\tpass 1\n")
+    inventory.write_text(inventory.read_text(encoding="utf-8") + "gone.Test#vanished\tpass 1\n", encoding="utf-8")
     allowlist = tmp_path / "allow.txt"
-    allowlist.write_text("unused.Test#*\n")
+    allowlist.write_text("unused.Test#*\n", encoding="utf-8")
     result = run_action(tmp_path, reports=str(SUREFIRE), inventory=str(inventory), allowlist=str(allowlist), summary="false")
     assert result.returncode == 1
     assert "::error title=headcount::Did not run: gone.Test#vanished" in result.stdout
@@ -71,8 +71,8 @@ def test_empty_reports_input_is_refused(tmp_path):
 
 
 def test_every_input_reaches_the_script():
-    action = (ROOT / "action.yml").read_text()
-    script = SCRIPT.read_text()
+    action = (ROOT / "action.yml").read_text(encoding="utf-8")
+    script = SCRIPT.read_text(encoding="utf-8")
     inputs = re.findall(r"^  ([a-z-]+):\n    description:", action.split("outputs:")[0], flags=re.MULTILINE)
     assert inputs == ["reports", "inventory", "allowlist", "command", "summary"]
     for name in inputs:
