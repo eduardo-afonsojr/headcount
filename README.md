@@ -12,6 +12,10 @@ the build when a test from that inventory goes missing, runs fewer times, or sta
 skipped. It reads JUnit XML, so it works with pytest, JUnit 5 (Maven and Gradle), TestNG,
 Jest and anything else that writes that format.
 
+![Maven reports 24,383 runs, no failures and BUILD SUCCESS; headcount's job summary lists four tests that stopped running as recorded: two that did not run, one skipped on every run, and one that ran 4 times instead of 5.](docs/datafaker-summary.png)
+
+<sub>A copy of [Datafaker](https://github.com/datafaker-net/datafaker)'s suite with a test class renamed so Surefire no longer picks it up, one test marked `@Disabled` and one parameter row removed. Both outputs are from the same run.</sub>
+
 ## The problem, concretely
 
 Here is a small pytest suite with an inventory recorded from a full run:
