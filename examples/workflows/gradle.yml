@@ -1,0 +1,31 @@
+# Example: a Gradle build (JUnit 5 or TestNG) with headcount.
+# For Maven, run `./mvnw verify` and use target/surefire-reports instead.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew test
+
+      - name: No test stopped running
+        if: ${{ !cancelled() }}
+        uses: eduardo-afonsojr/headcount@v0
+        with:
+          # One line per path or glob. In a multi-module build, every module's results:
+          reports: |
+            **/build/test-results/test/

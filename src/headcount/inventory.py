@@ -1,0 +1,157 @@
+"""The inventory: what ran, per test id, and the text file it lives in.
+
+One line per test, sorted, so the file diffs well in review:
+
+    sample.CalculatorTest#addCases<TAB>pass 3
+
+The status is the test's overall outcome: "fail" if any run failed, "skip" if every
+run was skipped, "pass" otherwise. The count is the number of runs that executed
+(passed or failed). For a test whose every run was skipped, it is the number of
+skipped runs instead.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+from functools import reduce
+from typing import Iterable, Mapping
+
+from .reports import FAIL, PASS, SKIP, Execution
+
+FOLD_FORKS = "fold-forks"
+KNOWN_OPTIONS = {FOLD_FORKS}
+
+_HEADER = (
+    "# headcount inventory: one line per test, as <test id><TAB><status> <runs>.\n"
+    "# Regenerate it with `headcount update`; edits by hand are checked like any other line.\n"
+)
+_OPTIONS_PREFIX = "# options:"
+_LINE = re.compile(r"^(?P<id>.+)\t(?P<status>pass|fail|skip) (?P<runs>[1-9]\d*)$")
+
+
+class InventoryError(Exception):
+    """An inventory or allowlist file that cannot be read."""
+
+
+@dataclass(frozen=True)
+class Entry:
+    status: str
+    runs: int
+
+    @property
+    def ran(self) -> bool:
+        return self.status != SKIP
+
+    def __str__(self) -> str:
+        return f"{self.status} x{self.runs}"
+
+
+@dataclass
+class Inventory:
+    entries: dict[str, Entry]
+    options: frozenset[str] = frozenset()
+
+    @property
+    def fold_forks(self) -> bool:
+        return FOLD_FORKS in self.options
+
+
+def summarize(executions: Iterable[Execution], fold_forks: bool = False) -> dict[str, Entry]:
+    """Group executions by test id into inventory entries.
+
+    With fold_forks, every count is divided by the greatest common divisor of all
+    counts. Use it when each fork or matrix leg runs the whole suite, so that every
+    raw count is the real count times the number of forks, and that number depends on
+    the machine. It also means a test whose runs all drop by the same factor goes
+    unnoticed, so leave it off unless the counts really are multiplied.
+    """
+    executed: dict[str, int] = {}
+    skipped: dict[str, int] = {}
+    failed: set[str] = set()
+    for execution in executions:
+        if execution.outcome == SKIP:
+            skipped[execution.test_id] = skipped.get(execution.test_id, 0) + 1
+            executed.setdefault(execution.test_id, 0)
+        else:
+            executed[execution.test_id] = executed.get(execution.test_id, 0) + 1
+            if execution.outcome == FAIL:
+                failed.add(execution.test_id)
+
+    entries: dict[str, Entry] = {}
+    for test_id, runs in executed.items():
+        if runs == 0:
+            entries[test_id] = Entry(SKIP, skipped[test_id])
+        else:
+            entries[test_id] = Entry(FAIL if test_id in failed else PASS, runs)
+
+    if fold_forks and entries:
+        divisor = reduce(math.gcd, (entry.runs for entry in entries.values()))
+        if divisor > 1:
+            entries = {key: Entry(entry.status, entry.runs // divisor) for key, entry in entries.items()}
+    return entries
+
+
+def format_inventory(entries: Mapping[str, Entry], options: Iterable[str] = ()) -> str:
+    lines = [_HEADER.rstrip("\n")]
+    chosen = sorted(set(options))
+    if chosen:
+        lines.append(f"{_OPTIONS_PREFIX} {' '.join(chosen)}")
+    for test_id in sorted(entries):
+        entry = entries[test_id]
+        lines.append(f"{_escape(test_id)}\t{entry.status} {entry.runs}")
+    return "\n".join(lines) + "\n"
+
+
+def parse_inventory(text: str, name: str = "inventory") -> Inventory:
+    """Read an inventory. A line that does not parse is an error, never skipped.
+
+    Skipping a damaged line would make its test look like one that never existed, and
+    the check that reports a lost test could then never report it.
+    """
+    entries: dict[str, Entry] = {}
+    first_seen: dict[str, int] = {}
+    options: set[str] = set()
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.rstrip("\r")
+        if not line.strip():
+            continue
+        if line.startswith("#"):
+            if line.startswith(_OPTIONS_PREFIX):
+                found = set(line[len(_OPTIONS_PREFIX) :].split())
+                unknown = found - KNOWN_OPTIONS
+                if unknown:
+                    raise InventoryError(f"{name}:{number}: unknown option(s): {', '.join(sorted(unknown))}.")
+                options |= found
+            continue
+        match = _LINE.match(line)
+        if not match:
+            raise InventoryError(
+                f"{name}:{number}: malformed line: {line!r}\n"
+                "  Each line is a test id, a tab, then a status (pass, fail or skip), a space and a run count,\n"
+                "  as in 'sample.CalculatorTest#adds\\tpass 1'. Rebuild the file with `headcount update`."
+            )
+        test_id = _unescape(match.group("id"))
+        if test_id in first_seen:
+            raise InventoryError(
+                f"{name}:{number}: duplicate entry for {test_id!r} (first on line {first_seen[test_id]}).\n"
+                "  Each test appears once. Rebuild the file with `headcount update`."
+            )
+        first_seen[test_id] = number
+        entries[test_id] = Entry(match.group("status"), int(match.group("runs")))
+    return Inventory(entries, frozenset(options))
+
+
+def _escape(test_id: str) -> str:
+    # A line starting with '#' is a comment, so an id that starts with '#' (or with the
+    # escape character itself) gets a backslash in front.
+    if test_id.startswith(("#", "\\")):
+        return "\\" + test_id
+    return test_id
+
+
+def _unescape(text: str) -> str:
+    if text.startswith("\\"):
+        return text[1:]
+    return text

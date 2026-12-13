@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="9" failures="1" errors="0" time="0.412">
+  <testsuite name="calculator" errors="0" failures="1" skipped="2" timestamp="2026-01-01T00:00:00" time="0.233" tests="7">
+    <testcase classname="calculator adds two numbers" name="calculator adds two numbers" time="0.002">
+    </testcase>
+    <testcase classname="calculator adds 1 + 2" name="calculator adds 1 + 2" time="0.001">
+    </testcase>
+    <testcase classname="calculator adds 0 + 0" name="calculator adds 0 + 0" time="0">
+    </testcase>
+    <testcase classname="calculator nested group works inside a nested describe" name="calculator nested group works inside a nested describe" time="0">
+    </testcase>
+    <testcase classname="calculator divides" name="calculator divides" time="0">
+      <skipped/>
+    </testcase>
+    <testcase classname="calculator multiplies" name="calculator multiplies" time="0">
+      <skipped/>
+    </testcase>
+    <testcase classname="calculator fails" name="calculator fails" time="0.004">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 5
+Received: 4
+    at Object.toBe (calculator.test.js:24:21)</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="strings" errors="0" failures="0" skipped="0" timestamp="2026-01-01T00:00:00" time="0.179" tests="2">
+    <testcase classname="strings trims [brackets] and spaces" name="strings trims [brackets] and spaces" time="0.001">
+    </testcase>
+    <testcase classname=" top-level test without describe" name=" top-level test without describe" time="0">
+    </testcase>
+  </testsuite>
+</testsuites>

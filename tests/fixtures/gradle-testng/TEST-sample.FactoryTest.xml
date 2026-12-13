@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="sample.FactoryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-01-01T00:00:00" hostname="localhost" time="0.002">
+  <properties/>
+  <testcase name="perInstance" classname="sample.FactoryTest" time="0.0"/>
+  <testcase name="perInstance" classname="sample.FactoryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

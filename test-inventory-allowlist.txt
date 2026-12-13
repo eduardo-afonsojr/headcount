@@ -1,0 +1,4 @@
+# Tests whose run count may change between runs. See the README, "Allowlist".
+
+# The action script tests need bash with POSIX paths, so they skip on Windows.
+optional: tests.test_action#*

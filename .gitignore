@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+reports/
+
+# Build output of the fixture sample projects
+tests/fixture-projects/*/build/
+tests/fixture-projects/*/target/
+tests/fixture-projects/*/.gradle/

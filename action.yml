@@ -1,0 +1,55 @@
+name: headcount test inventory
+description: Fail the build when a test silently stops running, runs fewer times, or becomes skipped.
+author: Eduardo Afonso
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  reports:
+    description: >-
+      JUnit XML report files, directories or glob patterns, one per line.
+      Directories are searched for *.xml.
+    required: true
+  inventory:
+    description: The committed inventory file.
+    required: false
+    default: test-inventory.txt
+  allowlist:
+    description: Optional file of test id patterns whose run count may change.
+    required: false
+    default: ""
+  command:
+    description: >-
+      "check" compares the reports with the inventory and fails on a loss.
+      "update" rewrites the inventory from the reports (upload or commit it in a later step).
+    required: false
+    default: check
+  summary:
+    description: Write a Markdown report to the job summary ("true" or "false").
+    required: false
+    default: "true"
+
+outputs:
+  losses:
+    description: Number of recorded tests that did not run as recorded.
+    value: ${{ steps.headcount.outputs.losses }}
+  new-tests:
+    description: Number of tests in the reports that the inventory does not list yet.
+    value: ${{ steps.headcount.outputs.new-tests }}
+  stale:
+    description: '"true" when `headcount update` would change the inventory.'
+    value: ${{ steps.headcount.outputs.stale }}
+
+runs:
+  using: composite
+  steps:
+    - id: headcount
+      shell: bash
+      env:
+        HEADCOUNT_REPORTS: ${{ inputs.reports }}
+        HEADCOUNT_INVENTORY: ${{ inputs.inventory }}
+        HEADCOUNT_ALLOWLIST: ${{ inputs.allowlist }}
+        HEADCOUNT_COMMAND: ${{ inputs.command }}
+        HEADCOUNT_SUMMARY: ${{ inputs.summary }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/github-action.sh"

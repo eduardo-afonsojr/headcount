@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "headcount"
+dynamic = ["version"]
+description = "Fail CI when tests silently stop running: check JUnit XML reports against a committed test inventory."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Eduardo Afonso" }]
+keywords = ["testing", "junit", "junit-xml", "ci", "pytest", "testng", "junit5", "jest", "github-actions", "skipped-tests"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+headcount = "headcount.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/eduardo-afonsojr/headcount"
+Issues = "https://github.com/eduardo-afonsojr/headcount/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "headcount.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+norecursedirs = ["fixtures", "fixture-projects"]
+addopts = "-p no:cacheprovider"

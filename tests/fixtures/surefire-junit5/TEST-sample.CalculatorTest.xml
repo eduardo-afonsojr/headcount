@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="sample.CalculatorTest" time="0.001" tests="18" errors="0" skipped="2" failures="1" flakes="1">
+  <properties/>
+  <testcase name="sameArgumentsAsNotBlank(String)[1]" classname="sample.CalculatorTest" time="0.013"/>
+  <testcase name="addCases(int, int, int)[1]" classname="sample.CalculatorTest" time="0.004"/>
+  <testcase name="addCases(int, int, int)[2]" classname="sample.CalculatorTest" time="0.0"/>
+  <testcase name="addCases(int, int, int)[3]" classname="sample.CalculatorTest" time="0.001"/>
+  <testcase name="repeated()[1]" classname="sample.CalculatorTest" time="0.001"/>
+  <testcase name="repeated()[2]" classname="sample.CalculatorTest" time="0.001"/>
+  <testcase name="repeated()[3]" classname="sample.CalculatorTest" time="0.0"/>
+  <testcase name="adds" classname="sample.CalculatorTest" time="0.001"/>
+  <testcase name="dynamicChecks()[1]" classname="sample.CalculatorTest" time="0.001"/>
+  <testcase name="dynamicChecks()[2]" classname="sample.CalculatorTest" time="0.0"/>
+  <testcase name="fails" classname="sample.CalculatorTest" time="0.003">
+    <failure message="expected: &lt;5&gt; but was: &lt;4&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <5> but was: <4>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)
+	at sample.CalculatorTest.fails(CalculatorTest.java:69)
+]]></failure>
+    <rerunFailure message="expected: &lt;5&gt; but was: &lt;4&gt;" type="org.opentest4j.AssertionFailedError">
+      <stackTrace><![CDATA[org.opentest4j.AssertionFailedError: expected: <5> but was: <4>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)
+	at sample.CalculatorTest.fails(CalculatorTest.java:69)
+]]></stackTrace>
+    </rerunFailure>
+    <rerunFailure message="expected: &lt;5&gt; but was: &lt;4&gt;" type="org.opentest4j.AssertionFailedError">
+      <stackTrace><![CDATA[org.opentest4j.AssertionFailedError: expected: <5> but was: <4>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)
+	at sample.CalculatorTest.fails(CalculatorTest.java:69)
+]]></stackTrace>
+    </rerunFailure>
+  </testcase>
+  <testcase name="subtracts" classname="sample.CalculatorTest" time="0.0"/>
+  <testcase name="runtimeSkip" classname="sample.CalculatorTest" time="0.0">
+    <skipped type="org.opentest4j.TestAbortedException"><![CDATA[org.opentest4j.TestAbortedException: Assumption failed: needs a GPU
+	at org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:340)
+	at org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:127)
+	at sample.CalculatorTest.runtimeSkip(CalculatorTest.java:64)
+]]></skipped>
+  </testcase>
+  <testcase name="notBlank(String)[1]" classname="sample.CalculatorTest" time="0.0"/>
+  <testcase name="notBlank(String)[2]" classname="sample.CalculatorTest" time="0.0"/>
+  <testcase name="divides" classname="sample.CalculatorTest" time="0.0">
+    <skipped message="not implemented yet"/>
+  </testcase>
+  <testcase name="flakyPassesOnRetry" classname="sample.CalculatorTest" time="0.001">
+    <flakyFailure message="first attempt fails ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">
+      <stackTrace><![CDATA[org.opentest4j.AssertionFailedError: first attempt fails ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)
+	at sample.CalculatorTest.flakyPassesOnRetry(CalculatorTest.java:75)
+]]></stackTrace>
+    </flakyFailure>
+  </testcase>
+  <testcase name="insideNested" classname="sample.CalculatorTest$WhenNested" time="0.0"/>
+</testsuite>

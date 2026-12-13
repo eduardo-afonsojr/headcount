@@ -1,0 +1,50 @@
+# Example: pytest with headcount.
+# Copy to .github/workflows/ and adjust the test command.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Run by hand to rebuild the inventory on the same OS as the check (see the update job).
+  workflow_dispatch:
+    inputs:
+      update-inventory:
+        description: Rebuild test-inventory.txt and upload it as an artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: pytest --junitxml=reports/junit.xml
+
+      # Runs even when tests failed, so a lost test is reported next to the failures.
+      - name: No test stopped running
+        if: ${{ !cancelled() && !inputs.update-inventory }}
+        uses: eduardo-afonsojr/headcount@v0
+        with:
+          reports: reports/junit.xml
+          # inventory: test-inventory.txt          (the default)
+          # allowlist: test-inventory-allowlist.txt
+
+      - name: Rebuild the inventory
+        if: ${{ inputs.update-inventory }}
+        uses: eduardo-afonsojr/headcount@v0
+        with:
+          command: update
+          reports: reports/junit.xml
+      - if: ${{ inputs.update-inventory }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-inventory
+          path: test-inventory.txt
