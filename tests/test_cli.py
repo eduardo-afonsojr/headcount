@@ -108,11 +108,17 @@ def test_allowlist_is_applied(inventory, tmp_path, capsys):
     report = regress(SUREFIRE, tmp_path / "r.xml", drop={"addCases(int, int, int)[3]"})
     allowlist = tmp_path / "allow.txt"
     allowlist.write_text("# Data-driven.\nsample.CalculatorTest#addCases*\noptional: gone.Test#*\n", encoding="utf-8")
-    assert main(["check", str(report), "-i", str(inventory), "-a", str(allowlist)]) == 0
+    summary = tmp_path / "summary.md"
+    assert main(["check", str(report), "-i", str(inventory), "-a", str(allowlist), "--summary", str(summary)]) == 0
     out = capsys.readouterr().out
+    assert out.startswith("headcount: OK. 11 of 12 recorded tests ran as recorded; the allowlist covers the other 1 (")
     assert "Allowed by the allowlist (1):" in out
     assert "[line 2: sample.CalculatorTest#addCases*]" in out
     assert "line 3: optional: gone.Test#*" in out
+    assert "If these changes are intended" not in out
+    markdown = summary.read_text(encoding="utf-8")
+    assert markdown.startswith("### headcount: 11 of 12 recorded tests ran, 1 allowed by the allowlist\n")
+    assert "If these changes are intended" not in markdown
 
 
 def test_update_lists_what_changed(inventory, tmp_path, capsys):

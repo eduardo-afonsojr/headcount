@@ -184,6 +184,10 @@ optional: com.example.KeychainTest#*
 - `*` matches any text and `?` one character. Everything else is literal, including `[`.
 - Put comments on their own line and say why each entry exists. Entries that match no test
   are reported, so the list does not rot.
+- Tests the allowlist lets through are listed, and the headline counts them apart
+  (`67 of 72 recorded tests ran as recorded; the allowlist covers the other 5`). They do not
+  prompt an `update`: recording a skip from one runner would stop the check from catching
+  that test being skipped on the others.
 
 ## Report producers
 

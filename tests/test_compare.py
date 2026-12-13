@@ -103,6 +103,14 @@ def test_an_optional_entry_allows_missing_and_skipped():
     assert len(result.allowed) == 2
 
 
+def test_allowed_changes_make_the_inventory_stale_without_suggesting_an_update():
+    rules = parse_allowlist(ALLOWLIST)
+    result = compare({"mac.Keychain#read": PASS1}, {"mac.Keychain#read": Entry("skip", 1)}, rules)
+    assert result.stale and not result.suggests_update
+    with_new_test = compare({"mac.Keychain#read": PASS1}, {"mac.Keychain#read": Entry("skip", 1), "a#new": PASS1}, rules)
+    assert with_new_test.suggests_update
+
+
 def test_allowlist_entries_that_match_nothing_are_reported():
     rules = parse_allowlist(ALLOWLIST)
     result = compare({"data.Catalog#load": PASS1}, {"data.Catalog#load": PASS1}, rules)

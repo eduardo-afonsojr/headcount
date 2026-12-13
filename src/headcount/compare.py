@@ -75,6 +75,15 @@ class Result:
         """True when `headcount update` would change the inventory."""
         return bool(self.losses or self.allowed or self.new_tests or self.more_runs or self.now_running)
 
+    @property
+    def suggests_update(self) -> bool:
+        """True when the inventory is out of date in a way the allowlist does not cover.
+
+        Differences the allowlist permits are left out: recording them with `update`
+        (a platform skip, a lower data-driven count) would defeat the allowlist.
+        """
+        return bool(self.losses or self.new_tests or self.more_runs or self.now_running)
+
 
 def compare(recorded: Mapping[str, Entry], current: Mapping[str, Entry], rules: Sequence[Rule] = ()) -> Result:
     result = Result(recorded_count=len(recorded), current_count=len(current))

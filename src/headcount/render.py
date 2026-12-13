@@ -34,10 +34,16 @@ def _limited(lines: Sequence[str], limit: int) -> list[str]:
 def check_text(result: Result, update_hint: str) -> str:
     out: list[str] = []
     if result.passed:
-        out.append(
-            f"headcount: OK. All {_plural(result.recorded_count, 'recorded test')} ran as recorded "
-            f"({_plural(result.current_count, 'test')} in the reports)."
-        )
+        covered = len(result.allowed)
+        if covered:
+            headline = (
+                f"headcount: OK. {result.recorded_count - covered} of "
+                f"{_plural(result.recorded_count, 'recorded test')} ran as recorded; "
+                f"the allowlist covers the other {covered}"
+            )
+        else:
+            headline = f"headcount: OK. All {_plural(result.recorded_count, 'recorded test')} ran as recorded"
+        out.append(f"{headline} ({_plural(result.current_count, 'test')} in the reports).")
     else:
         out.append(
             f"headcount: FAILED. {len(result.losses)} of {_plural(result.recorded_count, 'recorded test')} "
@@ -72,7 +78,7 @@ def check_text(result: Result, update_hint: str) -> str:
         "Allowlist entries that match no test (delete them)",
         [f"line {rule.line}: {rule}" for rule in result.unused_rules],
     ))
-    if result.stale:
+    if result.suggests_update:
         out.append("")
         out.append(f"If these changes are intended, run `{update_hint}` and commit the inventory.")
     return "\n".join(out) + "\n"
@@ -126,7 +132,18 @@ def _entry(entry: Entry | None) -> str:
 
 def check_markdown(result: Result, update_hint: str, inventory_path: str) -> str:
     out: list[str] = []
-    if result.passed:
+    if result.passed and result.allowed:
+        covered = len(result.allowed)
+        out.append(
+            f"### headcount: {result.recorded_count - covered} of "
+            f"{_plural(result.recorded_count, 'recorded test')} ran, {covered} allowed by the allowlist"
+        )
+        out.append("")
+        out.append(
+            f"No test in {_code(inventory_path)} stopped running beyond what the allowlist permits. "
+            f"The reports hold {_plural(result.current_count, 'test')}."
+        )
+    elif result.passed:
         out.append(f"### headcount: all {_plural(result.recorded_count, 'recorded test')} ran")
         out.append("")
         out.append(
@@ -166,7 +183,7 @@ def check_markdown(result: Result, update_hint: str, inventory_path: str) -> str
             f"{_plural(len(result.unused_rules), 'allowlist entry')} match no test",
             [f"- line {rule.line}: {_code(str(rule))}" for rule in result.unused_rules],
         ))
-    if result.stale:
+    if result.suggests_update:
         out.append("")
         out.append(f"If these changes are intended, run {_code(update_hint)} and commit the inventory.")
     return "\n".join(out) + "\n"
