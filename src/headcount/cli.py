@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -20,6 +21,7 @@ DEFAULT_INVENTORY = "test-inventory.txt"
 EXIT_OK = 0
 EXIT_LOSSES = 1
 EXIT_ERROR = 2
+EXIT_BROKEN_PIPE = 128 + 13  # what a shell reports for a process killed by SIGPIPE
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -31,7 +33,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     try:
-        return args.handler(args)
+        code = args.handler(args)
+        sys.stdout.flush()  # a short output is still buffered here; a closed pipe shows up now
+        return code
+    except BrokenPipeError:
+        # The reader went away, as in `headcount check ... | head`. Stop quietly, like other
+        # command-line tools, and keep Python from failing again when it flushes at exit.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return EXIT_BROKEN_PIPE
     except (ReportError, InventoryError) as error:
         print(f"headcount: error: {error}", file=sys.stderr)
         return EXIT_ERROR
@@ -92,8 +101,9 @@ def _parser() -> argparse.ArgumentParser:
 
 
 _FOLD_FORKS_HELP = (
-    "divide every run count by their greatest common divisor, for builds where each fork "
-    "runs the whole suite. Recorded in the inventory, so check applies it too"
+    "for builds where each fork runs the whole suite: divide each report directory's run "
+    "counts by their greatest common divisor, then the combined counts by theirs. Recorded "
+    "in the inventory, so check applies it too"
 )
 
 

@@ -5,6 +5,7 @@ tests.test_action#test_empty_reports_input_is_refused	pass 1
 tests.test_action#test_every_input_reaches_the_script	pass 1
 tests.test_action#test_unknown_command_is_refused	pass 1
 tests.test_action#test_update_then_check	pass 1
+tests.test_cli#test_a_reader_that_goes_away_is_not_an_error	pass 1
 tests.test_cli#test_allowlist_is_applied	pass 1
 tests.test_cli#test_check_appends_to_an_existing_summary	pass 1
 tests.test_cli#test_check_fails_when_tests_stop_running	pass 1
@@ -58,6 +59,9 @@ tests.test_reports#test_a_path_that_does_not_exist_is_an_error	pass 1
 tests.test_reports#test_a_test_that_failed_every_retry_is_one_failed_run	pass 1
 tests.test_reports#test_classname_falls_back_to_the_suite_name	pass 1
 tests.test_reports#test_entity_declarations_are_refused	pass 1
+tests.test_reports#test_fold_forks_combines_a_test_seen_in_several_directories	pass 1
+tests.test_reports#test_fold_forks_folds_each_report_directory_on_its_own	pass 1
+tests.test_reports#test_fold_forks_still_folds_matrix_legs_in_separate_directories	pass 1
 tests.test_reports#test_gradle_junit5	pass 1
 tests.test_reports#test_gradle_test_retry_attempts_that_failed_do_not_count	pass 1
 tests.test_reports#test_gradle_testng	pass 1

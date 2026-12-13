@@ -2,3 +2,6 @@
 
 # The action script tests need bash with POSIX paths, so they skip on Windows.
 optional: tests.test_action#*
+
+# This test relies on POSIX pipe behaviour, so it is skipped on Windows.
+optional: tests.test_cli#test_a_reader_that_goes_away_is_not_an_error

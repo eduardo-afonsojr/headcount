@@ -13,6 +13,7 @@ skipped runs instead.
 from __future__ import annotations
 
 import math
+import os
 import re
 from dataclasses import dataclass
 from functools import reduce
@@ -61,12 +62,31 @@ class Inventory:
 def summarize(executions: Iterable[Execution], fold_forks: bool = False) -> dict[str, Entry]:
     """Group executions by test id into inventory entries.
 
-    With fold_forks, every count is divided by the greatest common divisor of all
-    counts. Use it when each fork or matrix leg runs the whole suite, so that every
-    raw count is the real count times the number of forks, and that number depends on
-    the machine. It also means a test whose runs all drop by the same factor goes
+    With fold_forks, counts are folded twice. First each report directory's counts are
+    divided by their greatest common divisor: a build tool writes each test task's
+    reports to a directory of its own, and each task can run its own number of forks, so
+    one divisor for a whole multi-module build would usually be 1. Then the combined
+    counts are divided by theirs, for matrix legs that each ran the whole suite and
+    whose reports sit in separate directories.
+
+    Use it when each fork or matrix leg runs the whole suite, so that every raw count is
+    the real count times a number of forks that depends on the machine. It also means
+    that a test whose runs all drop by the same factor as the rest of its directory goes
     unnoticed, so leave it off unless the counts really are multiplied.
     """
+    if not fold_forks:
+        return _entries(executions)
+    by_directory: dict[str, list[Execution]] = {}
+    for execution in executions:
+        by_directory.setdefault(os.path.dirname(execution.source), []).append(execution)
+    merged: dict[str, Entry] = {}
+    for group in by_directory.values():
+        for test_id, entry in _fold(_entries(group)).items():
+            merged[test_id] = _combine(merged[test_id], entry) if test_id in merged else entry
+    return _fold(merged)
+
+
+def _entries(executions: Iterable[Execution]) -> dict[str, Entry]:
     executed: dict[str, int] = {}
     skipped: dict[str, int] = {}
     failed: set[str] = set()
@@ -85,12 +105,26 @@ def summarize(executions: Iterable[Execution], fold_forks: bool = False) -> dict
             entries[test_id] = Entry(SKIP, skipped[test_id])
         else:
             entries[test_id] = Entry(FAIL if test_id in failed else PASS, runs)
-
-    if fold_forks and entries:
-        divisor = reduce(math.gcd, (entry.runs for entry in entries.values()))
-        if divisor > 1:
-            entries = {key: Entry(entry.status, entry.runs // divisor) for key, entry in entries.items()}
     return entries
+
+
+def _fold(entries: dict[str, Entry]) -> dict[str, Entry]:
+    if not entries:
+        return entries
+    divisor = reduce(math.gcd, (entry.runs for entry in entries.values()))
+    if divisor == 1:
+        return entries
+    return {key: Entry(entry.status, entry.runs // divisor) for key, entry in entries.items()}
+
+
+def _combine(one: Entry, other: Entry) -> Entry:
+    """The entry of a test that ran in two report directories."""
+    if one.ran and other.ran:
+        status = FAIL if FAIL in (one.status, other.status) else PASS
+        return Entry(status, one.runs + other.runs)
+    if one.ran or other.ran:
+        return one if one.ran else other
+    return Entry(SKIP, one.runs + other.runs)
 
 
 def format_inventory(entries: Mapping[str, Entry], options: Iterable[str] = ()) -> str:

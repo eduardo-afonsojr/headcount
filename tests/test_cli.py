@@ -1,7 +1,10 @@
 """The commands end to end, on real reports with tests taken out or skipped."""
 
+import os
 import shlex
 import shutil
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -189,3 +192,20 @@ def test_update_hint_quotes_paths(inventory, tmp_path, capsys):
     expected = f"headcount update {shlex.quote(str(report))} --inventory {shlex.quote(str(inventory))}"
     assert expected in capsys.readouterr().out
     assert shlex.quote(str(report)).startswith("'")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="relies on POSIX pipe behaviour")
+def test_a_reader_that_goes_away_is_not_an_error(inventory, tmp_path):
+    report = regress(SUREFIRE, tmp_path / "r.xml", drop={"adds"})
+    src = Path(__file__).resolve().parents[1] / "src"
+    child = subprocess.Popen(
+        [sys.executable, "-m", "headcount", "check", str(report), "-i", str(inventory)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env={**os.environ, "PYTHONPATH": str(src)},
+    )
+    child.stdout.close()  # like `| head` exiting before headcount writes
+    stderr = child.stderr.read()
+    child.stderr.close()
+    assert child.wait(timeout=60) == 141
+    assert stderr == b""

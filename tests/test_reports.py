@@ -223,3 +223,47 @@ def test_summarize_folds_fork_multiples():
     runs = [Execution("a", "pass", "f")] * 4 + [Execution("b", "pass", "f")] * 2 + [Execution("c", "skip", "f")] * 2
     assert summarize(runs, fold_forks=True) == {"a": Entry("pass", 2), "b": Entry("pass", 1), "c": Entry("skip", 1)}
     assert summarize(runs) == {"a": Entry("pass", 4), "b": Entry("pass", 2), "c": Entry("skip", 2)}
+
+
+def test_fold_forks_folds_each_report_directory_on_its_own():
+    from headcount.reports import Execution
+
+    # A module whose test task ran the suite in 5 forks, next to one without forks.
+    # One divisor for both would be 1 and fold nothing.
+    runs = (
+        [Execution("core#a", "pass", "core/TEST-a.xml")] * 5
+        + [Execution("core#b", "pass", "core/TEST-b.xml")] * 10
+        + [Execution("cli#c", "pass", "cli/TEST-c.xml")]
+        + [Execution("cli#d", "pass", "cli/TEST-d.xml")] * 3
+    )
+    assert summarize(runs, fold_forks=True) == {
+        "core#a": Entry("pass", 1),
+        "core#b": Entry("pass", 2),
+        "cli#c": Entry("pass", 1),
+        "cli#d": Entry("pass", 3),
+    }
+
+
+def test_fold_forks_still_folds_matrix_legs_in_separate_directories():
+    from headcount.reports import Execution
+
+    def leg(directory):
+        return [Execution("a", "pass", f"{directory}/r.xml")] * 2 + [Execution("b", "pass", f"{directory}/r.xml")]
+
+    runs = leg("linux") + leg("macos") + leg("windows")
+    assert summarize(runs, fold_forks=True) == {"a": Entry("pass", 2), "b": Entry("pass", 1)}
+
+
+def test_fold_forks_combines_a_test_seen_in_several_directories():
+    from headcount.reports import Execution
+
+    runs = (
+        [Execution("t#fails", "fail", "x/r.xml"), Execution("t#fails", "pass", "y/r.xml")]
+        + [Execution("t#skipped", "skip", "x/r.xml"), Execution("t#skipped", "pass", "y/r.xml")]
+        + [Execution("t#never", "skip", "x/r.xml"), Execution("t#never", "skip", "y/r.xml")]
+    )
+    assert summarize(runs, fold_forks=True) == {
+        "t#fails": Entry("fail", 2),
+        "t#skipped": Entry("pass", 1),
+        "t#never": Entry("skip", 2),
+    }

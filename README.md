@@ -143,7 +143,9 @@ Higher counts must pass too: the same suite can produce more parametrized rows o
 than another (for example on a case-insensitive file system).
 
 `check` exits with 0 when nothing was lost, 1 on a loss, and 2 when it cannot do its job
-(no reports, no test cases in them, a missing or damaged inventory).
+(no reports, no test cases in them, a missing or damaged inventory). If the program reading
+its output stops early, as in `headcount check ... | head`, it exits quietly with 141, as
+other command-line tools do.
 
 ## The inventory
 
@@ -205,6 +207,19 @@ and `useDefaultListeners` writes the same run twice (`build/test-results/` and
 `build/reports/tests/.../junitreports/`). Reading both doubles every count; that stays
 consistent, but it is noise.
 
+### Checked on real suites
+
+Besides the sample suites in `tests/fixture-projects`, headcount was run on the full test
+suites of [datafaker](https://github.com/datafaker-net/datafaker) (Maven Surefire,
+1,644 tests, 24,386 runs) and [TestNG](https://github.com/testng-team/testng) (Gradle,
+seven modules, 2,213 tests, 19,317 runs with its core module running in 5 forks), as of
+December 2026. The run counts match the build tools' own totals, and a second, unchanged
+run of each passes the check. In a datafaker copy with a test class renamed so Surefire no
+longer picks it up, one test marked `@Disabled` and one parameter row removed, Maven still
+reported `BUILD SUCCESS`; headcount failed with exactly those four tests. TestNG's suite
+run in 2 forks instead of 5 passes against an inventory recorded with 5 when
+`--fold-forks` is on, and fails for 2,018 tests when it is off.
+
 ### How test ids are built
 
 An id is `<classname>#<method>`. The invocation part of a parametrized, repeated or
@@ -230,6 +245,11 @@ of a class's parametrized invocations together as `Class#[N]`. A lost row or a l
 parametrized method still lowers that count; the message just names the class instead of
 the method. Gradle also uses `@DisplayName` text as the test name, so renaming a display
 name looks like a removed test plus a new one.
+
+With TestNG, Gradle can append the test instance to the name: `testInt on [FactoryTest2 42]`
+for a factory class that overrides `toString()`. That text is part of the id, so a
+`toString()` that changes from run to run (a timestamp, a random value) makes the test look
+removed and added again on every run.
 
 Jest titles of `test.each` cases include their values and no index, so each case is its own
 test id. jest-junit writes a `test.todo` as an ordinary test case with no `<skipped>`, so it
@@ -257,9 +277,16 @@ reports the failure anyway.
 
 If every fork or matrix leg runs the complete suite and you merge their reports, each
 count is multiplied by the number of forks, and that number can change with the machine.
-`--fold-forks` (on `update` or `snapshot`) divides every count by their greatest common
-divisor and records the option in the inventory, so `check` applies it too. Leave it off
-otherwise: if every count drops by the same factor, folding hides it.
+TestNG's own build does this: its suite file is handed to every Gradle fork, and it uses
+half the processors as forks, so a test that runs once shows 5 runs on a 10-core laptop and
+2 on a 4-core runner.
+
+`--fold-forks` (on `update` or `snapshot`) folds those multiples away and records the
+option in the inventory, so `check` applies it too. It divides each report directory's
+counts by their greatest common divisor, because each test task writes a directory of its
+own and can run its own number of forks, and then divides the combined counts by theirs,
+for matrix legs whose reports sit in separate directories. Leave it off otherwise: if every
+count in a directory drops by the same factor, folding hides it.
 
 For CI that *splits* tests across shards, collect every shard's reports (for example as
 artifacts) and run `headcount check` once on all of them. Checking a single shard reports
