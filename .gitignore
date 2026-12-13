@@ -11,3 +11,5 @@ reports/
 tests/fixture-projects/*/build/
 tests/fixture-projects/*/target/
 tests/fixture-projects/*/.gradle/
+tests/fixture-projects/*/node_modules/
+tests/fixture-projects/jest/package-lock.json

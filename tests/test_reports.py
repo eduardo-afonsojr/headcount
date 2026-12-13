@@ -109,14 +109,21 @@ def test_testng_junit_report_reporter():
 
 def test_jest_junit():
     assert inventory_of(FIXTURES / "jest-junit") == {
+        # jest-junit writes the same "<describe titles> <test title>" into classname and name.
         "calculator adds two numbers": ("pass", 1),
+        # test.each cases carry their values in the title and have no index: one id each.
         "calculator adds 1 + 2": ("pass", 1),
         "calculator adds 0 + 0": ("pass", 1),
+        "calculator adds -1 + 1": ("pass", 1),
         "calculator nested group works inside a nested describe": ("pass", 1),
         "calculator divides": ("skip", 1),
-        "calculator multiplies": ("skip", 1),
+        # test.todo: jest-junit writes it with no <skipped>, so it reads as a passing test.
+        "calculator multiplies": ("pass", 1),
         "calculator fails": ("fail", 1),
+        # jest.retryTimes: one <testcase> for all attempts.
+        "calculator with retries passes on the second attempt": ("pass", 1),
         "strings trims [brackets] and spaces": ("pass", 1),
+        # No describe: the attributes start with a space.
         "top-level test without describe": ("pass", 1),
     }
 

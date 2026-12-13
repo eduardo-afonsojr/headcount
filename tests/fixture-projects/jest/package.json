@@ -1,0 +1,19 @@
+{
+  "name": "headcount-jest-sample",
+  "private": true,
+  "description": "Sample suite for the jest-junit fixtures. Each test covers one naming or outcome case.",
+  "scripts": {
+    "test": "jest --reporters=default --reporters=jest-junit"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  },
+  "jest-junit": {
+    "outputDirectory": "build",
+    "outputName": "junit.xml"
+  },
+  "devDependencies": {
+    "jest": "30.5.2",
+    "jest-junit": "17.0.0"
+  }
+}

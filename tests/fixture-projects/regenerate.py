@@ -7,10 +7,9 @@ copied into tests/fixtures/<producer>/ with host names and local paths scrubbed.
 Usage:
     python tests/fixture-projects/regenerate.py [producer ...]
 
-Producers: pytest, gradle-junit5, maven-junit5, gradle-testng.
+Producers: pytest, gradle-junit5, maven-junit5, gradle-testng, jest.
 Needs on PATH (or in the env vars named): pytest with pytest-rerunfailures,
-gradle ($GRADLE), mvn ($MVN), and a JDK 17+ ($JAVA_HOME).
-The jest-junit fixture is written by hand; see tests/fixtures/jest-junit/README.md.
+gradle ($GRADLE), mvn ($MVN), a JDK 17+ ($JAVA_HOME), and npm ($NPM).
 """
 
 from __future__ import annotations
@@ -85,11 +84,22 @@ def maven_fixtures() -> None:
     shutil.rmtree(project / "target")
 
 
+def jest_fixtures() -> None:
+    project = HERE / "jest"
+    npm = shutil.which(os.environ.get("NPM", "npm")) or "npm"
+    if not (project / "node_modules").is_dir():
+        run([npm, "install", "--no-audit", "--no-fund"], project)
+    run([npm, "test"], project)
+    copy_reports([project / "build" / "junit.xml"], FIXTURES / "jest-junit", project)
+    shutil.rmtree(project / "build")
+
+
 PRODUCERS = {
     "pytest": pytest_fixtures,
     "gradle-junit5": lambda: gradle_fixtures("gradle-junit5"),
     "gradle-testng": lambda: gradle_fixtures("gradle-testng"),
     "maven-junit5": maven_fixtures,
+    "jest": jest_fixtures,
 }
 
 

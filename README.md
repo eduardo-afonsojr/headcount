@@ -228,7 +228,8 @@ the method. Gradle also uses `@DisplayName` text as the test name, so renaming a
 name looks like a removed test plus a new one.
 
 Jest titles of `test.each` cases include their values and no index, so each case is its own
-test id.
+test id. jest-junit writes a `test.todo` as an ordinary test case with no `<skipped>`, so it
+reads as a passing test, and a test turned into a todo goes unnoticed.
 
 ### Retries and reruns
 
@@ -242,6 +243,7 @@ normal count. Each tool reports retries differently, and headcount handles each:
 | pytest-rerunfailures | the same test case again, earlier attempts with no outcome | one run (the last) |
 | TestNG `IRetryAnalyzer` | earlier attempts as `<skipped>` | one run |
 | JUnit Pioneer `@RetryingTest` | earlier attempts as `<skipped>` | one run |
+| Jest `jest.retryTimes` (jest-junit) | one `<testcase>`, no trace of the attempts | one run |
 
 One limit: in Gradle, a TestNG test with `invocationCount` whose middle invocation fails
 looks exactly like a retry, so that failed invocation is not counted. The test runner
@@ -277,8 +279,7 @@ python -m pytest
 
 The fixtures in `tests/fixtures/` are real reports produced by the sample suites in
 `tests/fixture-projects/`. `python tests/fixture-projects/regenerate.py` runs those
-suites again (it needs pytest-rerunfailures, Gradle, Maven and a JDK 17+). The jest-junit
-fixture is the exception: it follows the jest-junit documentation and is written by hand.
+suites again (it needs pytest-rerunfailures, Gradle, Maven, a JDK 17+ and npm).
 
 The project checks itself: CI runs the suite, then the action, against
 [`test-inventory.txt`](test-inventory.txt).

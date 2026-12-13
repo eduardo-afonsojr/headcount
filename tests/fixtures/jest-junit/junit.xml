@@ -1,32 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="9" failures="1" errors="0" time="0.412">
-  <testsuite name="calculator" errors="0" failures="1" skipped="2" timestamp="2026-01-01T00:00:00" time="0.233" tests="7">
+<testsuites name="jest tests" tests="10" failures="1" errors="0" time="0.155">
+  <testsuite name="calculator" errors="0" failures="1" skipped="1" timestamp="2026-01-01T00:00:00" time="0.067" tests="9">
     <testcase classname="calculator adds two numbers" name="calculator adds two numbers" time="0.002">
     </testcase>
-    <testcase classname="calculator adds 1 + 2" name="calculator adds 1 + 2" time="0.001">
+    <testcase classname="calculator adds 1 + 2" name="calculator adds 1 + 2" time="0">
     </testcase>
     <testcase classname="calculator adds 0 + 0" name="calculator adds 0 + 0" time="0">
     </testcase>
-    <testcase classname="calculator nested group works inside a nested describe" name="calculator nested group works inside a nested describe" time="0">
+    <testcase classname="calculator adds -1 + 1" name="calculator adds -1 + 1" time="0">
     </testcase>
     <testcase classname="calculator divides" name="calculator divides" time="0">
       <skipped/>
     </testcase>
     <testcase classname="calculator multiplies" name="calculator multiplies" time="0">
-      <skipped/>
     </testcase>
-    <testcase classname="calculator fails" name="calculator fails" time="0.004">
+    <testcase classname="calculator fails" name="calculator fails" time="0">
       <failure>Error: expect(received).toBe(expected) // Object.is equality
 
 Expected: 5
 Received: 4
-    at Object.toBe (calculator.test.js:24:21)</failure>
+    at Object.toBe (calculator.test.js:24:23)
+    at Promise.finally.completed (node_modules/jest-circus/build/jestAdapterInit.js:1834:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (node_modules/jest-circus/build/jestAdapterInit.js:1774:10)
+    at _callCircusTest (node_modules/jest-circus/build/jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at _runTestInContext (node_modules/jest-circus/build/jestAdapterInit.js:1103:3)
+    at rerunTest (node_modules/jest-circus/build/jestAdapterInit.js:977:7)
+    at _runTestsForDescribeBlockOnce (node_modules/jest-circus/build/jestAdapterInit.js:1033:5)
+    at _runTestsForDescribeBlock (node_modules/jest-circus/build/jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (node_modules/jest-circus/build/jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (node_modules/jest-circus/build/jestAdapterInit.js:824:5)
+    at run (node_modules/jest-circus/build/jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (node_modules/jest-circus/build/jestAdapterInit.js:2300:21)
+    at jestAdapter (node_modules/jest-circus/build/runner.js:111:19)
+    at runTestInternal (node_modules/jest-runner/build/index.js:247:16)
+    at runTest (node_modules/jest-runner/build/index.js:315:7)</failure>
     </testcase>
-  </testsuite>
-  <testsuite name="strings" errors="0" failures="0" skipped="0" timestamp="2026-01-01T00:00:00" time="0.179" tests="2">
-    <testcase classname="strings trims [brackets] and spaces" name="strings trims [brackets] and spaces" time="0.001">
+    <testcase classname="calculator nested group works inside a nested describe" name="calculator nested group works inside a nested describe" time="0">
+    </testcase>
+    <testcase classname="calculator with retries passes on the second attempt" name="calculator with retries passes on the second attempt" time="0">
     </testcase>
     <testcase classname=" top-level test without describe" name=" top-level test without describe" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="strings" errors="0" failures="0" skipped="0" timestamp="2026-01-01T00:00:00" time="0.007" tests="1">
+    <testcase classname="strings trims [brackets] and spaces" name="strings trims [brackets] and spaces" time="0">
     </testcase>
   </testsuite>
 </testsuites>
